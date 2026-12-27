@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#060913">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>AN Anwar — EduTech Portal (Dark Bento Smart Hub)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #060913;
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-bg: rgba(2, 6, 23, 0.75);
+      --accent: #10b981;
+      --spot-color: rgba(16, 185, 129, 0.14);
+    }
+
+    body {
+      font-family: 'Kanit', sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 1.5rem; }
+    }
+    button, a { touch-action: manipulation; }
+
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.12), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.08), transparent 45%);
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -30px) scale(1.12); }
+    }
+
+    .bento-card {
+      position: relative;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.3s ease, box-shadow 0.25s ease;
+    }
+    .bento-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), var(--spot-color), transparent 55%);
+    }
+    .bento-card:hover::before { opacity: 1; }
+    .bento-card:hover { border-color: rgba(52, 211, 153, 0.35); }
+
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .stagger-card {
+      opacity: 0;
+      animation: cardRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .input-dark {
+      background: var(--input-bg);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text-main);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input-dark:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #34d399 0%, #06b6d4 100%);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .btn-emerald:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .gauge-arc {
+      transition: stroke-dasharray 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.35));
+    }
+    .gauge-val { fill: #ffffff; }
+
+    body.light-mode {
+      --bg-base: #f1f5f9;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(15, 23, 42, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --input-bg: #ffffff;
+      --spot-color: rgba(16, 185, 129, 0.09);
+    }
+    body.light-mode .aurora-bg {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.1), transparent 40%),
+        radial-gradient(circle at 90% 18%, rgba(6, 182, 212, 0.1), transparent 42%);
+    }
+    body.light-mode .bento-card {
+      box-shadow: 0 12px 30px -15px rgba(15, 23, 42, 0.12);
+    }
+    body.light-mode .text-white { color: #0f172a !important; }
+    body.light-mode .text-slate-200,
+    body.light-mode .text-slate-300 { color: #334155 !important; }
+    body.light-mode .text-slate-400 { color: #64748b !important; }
+    body.light-mode .bg-slate-900\/70,
+    body.light-mode .bg-slate-950\/50,
+    body.light-mode .bg-slate-900\/80 { background: #f8fafc !important; }
+    body.light-mode .border-slate-800,
+    body.light-mode .border-slate-700 { border-color: #e2e8f0 !important; }
+    body.light-mode .bg-slate-800 { background: #e2e8f0 !important; color: #0f172a !important; }
+    body.light-mode .text-emerald-300,
+    body.light-mode .text-emerald-400 { color: #047857 !important; }
+    body.light-mode .text-cyan-300 { color: #0e7490 !important; }
+    body.light-mode .text-amber-300 { color: #b45309 !important; }
+    body.light-mode .text-purple-200,
+    body.light-mode .text-purple-300 { color: #6d28d9 !important; }
+    body.light-mode .text-rose-200,
+    body.light-mode .text-rose-300 { color: #be123c !important; }
+    body.light-mode .gauge-val { fill: #0f172a !important; }
+    body.light-mode #cmdTriggerBtn,
+    body.light-mode #langBtn,
+    body.light-mode #themeBtn {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    body.light-mode #cmdTriggerBtn kbd {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+    body.light-mode .modal-shell {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    .mobile-nav {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: calc(0.75rem + env(safe-area-inset-bottom));
+      z-index: 45;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    body.light-mode .mobile-nav {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(15, 23, 42, 0.12);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6">
+  <div class="aurora-bg">
+    <div class="aurora-orb w-96 h-96 bg-emerald-500/30 -top-20 -left-16"></div>
+    <div class="aurora-orb w-80 h-80 bg-cyan-500/25 top-1/4 -right-16" style="animation-delay: -6s;"></div>
+    <div class="aurora-orb w-96 h-96 bg-amber-500/15 -bottom-24 left-1/3" style="animation-delay: -12s;"></div>
+  </div>
+  <div id="customBgLayer" class="fixed inset-0 -z-20 bg-cover bg-center opacity-30 pointer-events-none hidden"></div>
+
+  <div class="max-w-7xl mx-auto space-y-5">
+    <!-- Top Header -->
+    <header class="bento-card px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div id="brandLogoBox" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-bold text-lg shadow-lg shrink-0 overflow-hidden">AN</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="brandTitle" class="text-lg sm:text-xl font-bold text-white tracking-wide truncate">AN Anwar</h1>
+            <span id="brandBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-semibold tracking-wider">ADMIN HUB</span>
+          </div>
+          <p id="brandSubtitle" class="text-xs text-slate-400 truncate">EduTech Portal • Personal WebApp Gateway &amp; System Owner</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="cmdTriggerBtn" onclick="openCmdPalette()" class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 text-slate-200 text-xs flex items-center gap-2 hover:border-emerald-400/50 transition cursor-pointer">
+          <span>⌘</span>
+          <span id="lblCmdQuick">ค้นหาด่วน</span>
+          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-slate-800 border border-slate-600 text-slate-300">Ctrl+K</kbd>
+        </button>
+        <button id="langBtn" onclick="toggleLang()" class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 text-slate-200 text-xs font-medium hover:border-emerald-400/50 transition cursor-pointer">🌐 TH</button>
+        <button id="themeBtn" onclick="toggleTheme()" class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700/80 text-slate-200 text-xs font-medium hover:border-emerald-400/50 transition cursor-pointer">☀️ Light</button>
+        <button id="topAdminBtn" onclick="openAdminPanel()" class="hidden px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/30 transition cursor-pointer">🛡️ Admin</button>
+        <button id="topAddAppBtn" onclick="openAppModal()" class="hidden btn-emerald px-3.5 py-2 rounded-xl text-slate-950 text-xs font-semibold cursor-pointer">+ เพิ่ม WebApp</button>
+      </div>
+    </header>
+
+    <!-- ประชาสัมพันธ์ จุดที่ 1 (Top Full-Width Announcement Banner) -->
+    <section id="topAnnouncementCard" class="hidden bento-card p-4 sm:p-5 border-2 border-cyan-400/45 bg-gradient-to-r from-cyan-600/20 via-emerald-600/15 to-indigo-600/20 shadow-xl shadow-cyan-500/10 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-emerald-400 to-indigo-500 flex items-center justify-center text-xl shrink-0">📢</span>
+          <div class="min-w-0">
+            <div class="text-sm sm:text-base font-bold text-cyan-200 truncate">ประชาสัมพันธ์ จุดที่ 1 (ข่าวสาร &amp; กิจกรรมล่าสุด)</div>
+            <div class="text-[11px] text-slate-300 truncate">ข่าวสารส่วนกลาง ระบบและระบบบริหารจัดการหลัก</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-[10px] px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">📌 ข่าวสารสำคัญ</span>
+          <button id="editTopAnnShortcutBtn" onclick="openAdminPanel('contexts')" class="hidden text-[11px] px-2.5 py-1.5 rounded-xl bg-slate-900/70 border border-cyan-300/40 text-cyan-200 hover:bg-slate-800 cursor-pointer">✏️ แก้ไข</button>
+        </div>
+      </div>
+      <p id="topAnnText" class="text-sm text-white font-medium leading-relaxed whitespace-pre-wrap break-words"></p>
+      <div id="topAnnMedia" class="hidden rounded-xl overflow-hidden border border-cyan-300/35"></div>
+      <div id="topAnnFile" class="hidden"></div>
+    </section>
+
+    <!-- Main Bento Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left Column (4 cols) -->
+      <div class="lg:col-span-4 space-y-5">
+        <!-- Collapsible Access Keypad (ซ่อนปุ่มลัด Admin/User ออกแล้ว) -->
+        <div class="bento-card p-3.5 transition-all duration-300">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="uiIconKeypad" class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-400/30 flex items-center justify-center text-xs shrink-0 overflow-hidden">🔐</span>
+              <div class="min-w-0">
+                <h2 class="text-xs font-semibold text-white tracking-wide truncate">Access Keypad</h2>
+                <p id="keypadSubtext" class="text-[10px] text-slate-400 truncate">ซ่อนอยู่ (คลิกเพื่อเปิด)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openRegisterModal()" class="text-[11px] text-emerald-300 hover:underline px-1.5 cursor-pointer" id="lblRegisterLink">สมัคร</button>
+              <button onclick="toggleKeypad()" id="keypadToggleBtn" class="w-7 h-7 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 flex items-center justify-center text-xs cursor-pointer" title="ย่อ/ขยาย Keypad">▼</button>
+            </div>
+          </div>
+
+          <button id="keypadCollapsedPill" onclick="toggleKeypad()" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-emerald-400/40 text-xs text-slate-300 flex items-center justify-between cursor-pointer transition">
+            <span>🔑 เปิด Keypad ใส่รหัส PIN</span>
+            <span class="text-emerald-400 text-[10px]">▾</span>
+          </button>
+
+          <div id="keypadBody" class="hidden mt-3 space-y-2.5">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800">
+              <div id="pinDisplay" class="flex items-center gap-2 text-sm font-mono tracking-widest text-emerald-300 min-h-[22px]">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+              </div>
+              <button type="button" onclick="togglePinMask()" id="pinMaskBtn" class="text-xs text-slate-400 hover:text-emerald-300 cursor-pointer" title="ซ่อน/แสดงรหัส">👁️</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="pressPin('1')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">1</button>
+              <button onclick="pressPin('2')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">2</button>
+              <button onclick="pressPin('3')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">3</button>
+              <button onclick="pressPin('4')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">4</button>
+              <button onclick="pressPin('5')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">5</button>
+              <button onclick="pressPin('6')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">6</button>
+              <button onclick="pressPin('7')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">7</button>
+              <button onclick="pressPin('8')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">8</button>
+              <button onclick="pressPin('9')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">9</button>
+              <button onclick="clearPin()" class="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-300 font-semibold text-xs cursor-pointer">CLR</button>
+              <button onclick="pressPin('0')" class="py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer">0</button>
+              <button onclick="submitPin()" class="py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/35 text-emerald-300 font-semibold text-xs cursor-pointer">OK</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- School Context Widget -->
+        <div class="bento-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-1.5">
+              <span id="uiIconSchool" class="inline-flex items-center justify-center w-5 h-5 overflow-hidden">🏫</span>
+              <span>School Context</span>
+            </h2>
+            <div class="flex items-center gap-2">
+              <span data-cloud-status class="text-[10px] text-emerald-400 font-medium">● Connecting…</span>
+              <button id="manageCtxBtn" onclick="openAdminPanel('contexts')" class="hidden text-[10px] px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 cursor-pointer">⚙️ จัดการ</button>
+            </div>
+          </div>
+          <div id="schoolContextList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- ประชาสัมพันธ์ จุดที่ 2 (Sidebar Announcement Card) -->
+        <section id="sidebarAnnouncementCard" class="hidden bento-card p-5 sm:p-6 border-2 border-fuchsia-400/50 bg-gradient-to-br from-indigo-600/25 via-purple-600/20 to-fuchsia-600/25 shadow-xl shadow-purple-500/10 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-400 via-purple-400 to-fuchsia-500 flex items-center justify-center text-xl">📣</span>
+              <div>
+                <div class="text-sm font-bold text-fuchsia-200">ประชาสัมพันธ์ย่อย จุดที่ 2</div>
+                <div class="text-[11px] text-slate-300">Bulletin &amp; Media Card</div>
+              </div>
+            </div>
+            <button id="editAnnShortcutBtn" onclick="openAdminPanel('contexts')" class="hidden text-[11px] px-2.5 py-1.5 rounded-xl bg-slate-900/70 border border-fuchsia-300/40 text-fuchsia-200 hover:bg-slate-800 cursor-pointer">✏️ แก้ไข</button>
+          </div>
+          <p id="sidebarAnnText" class="text-sm text-white font-medium leading-relaxed whitespace-pre-wrap break-words"></p>
+          <div id="sidebarAnnMedia" class="hidden rounded-xl overflow-hidden border border-fuchsia-300/35"></div>
+          <div id="sidebarAnnFile" class="hidden"></div>
+        </section>
+      </div>
+
+      <!-- Right Column (8 cols) -->
+      <div class="lg:col-span-8 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <div class="md:col-span-7 bento-card p-5 sm:p-6 flex flex-col justify-between gap-4 border-emerald-400/25">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="flex items-center gap-4 min-w-0">
+                <div id="profileAvatar" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/25 via-slate-800 to-cyan-500/25 border-2 border-emerald-400/40 flex items-center justify-center text-4xl shrink-0 shadow-lg shadow-emerald-500/10 overflow-hidden">👤</div>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold tracking-widest text-emerald-300 uppercase">WHO IS ONLINE</div>
+                  <h2 id="profileName" class="text-xl sm:text-2xl font-bold text-white truncate">ผู้เยี่ยมชม (Guest)</h2>
+                  <div class="flex items-center gap-2 flex-wrap mt-1">
+                    <span id="profileRoleBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-700/70 text-slate-200 font-semibold uppercase">GUEST</span>
+                    <span id="profileEmail" class="text-xs text-slate-400 truncate">ใส่ PIN เพื่อเข้าสู่ระบบ</span>
+                  </div>
+                </div>
+              </div>
+              <div id="profileActions" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80">
+              <div class="text-xs text-slate-400 mb-2">หมวดหมู่ที่ได้รับสิทธิ์เข้าถึง (Allowed Categories)</div>
+              <div id="profileAllowedCats" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 bento-card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>Chon Buri, Thailand</span>
+              <span class="text-amber-300 font-medium">● Live Time</span>
+            </div>
+            <div class="my-3">
+              <div id="liveClock" class="text-3xl sm:text-4xl font-bold text-white tracking-wider font-mono">00:00:00</div>
+              <div id="liveDate" class="text-xs text-cyan-300 mt-1">กำลังโหลดวันที่...</div>
+            </div>
+            <div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full w-11/12 bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 rounded-full"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
+                <span>Vercel Postgres Ready</span>
+                <span id="clockActiveUsers">Active: 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bento-card p-4 text-center">
+            <svg viewBox="0 0 80 56" class="w-20 h-14 mx-auto">
+              <path d="M12 46 A28 28 0 1 1 68 46" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="7" stroke-linecap="round"/>
+              <path id="gaugeTotalArc" class="gauge-arc" d="M12 46 A28 28 0 1 1 68 46" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="100 120"/>
+              <text id="gaugeTotalVal" x="40" y="42" text-anchor="middle" font-size="16" font-weight="700" class="gauge-val">0</text>
+            </svg>
+            <div class="text-xs font-semibold text-white mt-1">Total WebApps</div>
+            <div class="text-[10px] text-emerald-300">ทั้งหมดในสิทธิ์</div>
+          </div>
+          <div class="bento-card p-4 text-center">
+            <svg viewBox="0 0 80 56" class="w-20 h-14 mx-auto">
+              <path d="M12 46 A28 28 0 1 1 68 46" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="7" stroke-linecap="round"/>
+              <path id="gaugeOnlineArc" class="gauge-arc" d="M12 46 A28 28 0 1 1 68 46" fill="none" stroke="#06b6d4" stroke-width="7" stroke-linecap="round" stroke-dasharray="100 120"/>
+              <text id="gaugeOnlineVal" x="40" y="42" text-anchor="middle" font-size="16" font-weight="700" class="gauge-val">0</text>
+            </svg>
+            <div class="text-xs font-semibold text-white mt-1">Online Apps</div>
+            <div class="text-[10px] text-cyan-300">พร้อมใช้งาน</div>
+          </div>
+          <div class="bento-card p-4 text-center">
+            <svg viewBox="0 0 80 56" class="w-20 h-14 mx-auto">
+              <path d="M12 46 A28 28 0 1 1 68 46" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="7" stroke-linecap="round"/>
+              <path id="gaugeCatArc" class="gauge-arc" d="M12 46 A28 28 0 1 1 68 46" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" stroke-dasharray="80 120"/>
+              <text id="gaugeCatVal" x="40" y="42" text-anchor="middle" font-size="16" font-weight="700" class="gauge-val">0</text>
+            </svg>
+            <div class="text-xs font-semibold text-white mt-1">Categories</div>
+            <div class="text-[10px] text-amber-300">หมวดหมู่หลัก</div>
+          </div>
+          <div class="bento-card p-4 text-center">
+            <svg viewBox="0 0 80 56" class="w-20 h-14 mx-auto">
+              <path d="M12 46 A28 28 0 1 1 68 46" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="7" stroke-linecap="round"/>
+              <path id="gaugeAccessArc" class="gauge-arc" d="M12 46 A28 28 0 1 1 68 46" fill="none" stroke="#a855f7" stroke-width="7" stroke-linecap="round" stroke-dasharray="100 120"/>
+              <text id="gaugeAccessVal" x="40" y="42" text-anchor="middle" font-size="13" font-weight="700" class="gauge-val">0%</text>
+            </svg>
+            <div class="text-xs font-semibold text-white mt-1">Access Level</div>
+            <div id="gaugeAccessLbl" class="text-[10px] text-purple-300">GUEST</div>
+          </div>
+        </div>
+
+        <div class="bento-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input id="searchInput" type="text" oninput="renderApps()" placeholder="🔍 ค้นหา WebApp, หมวดหมู่, โรงเรียน..." class="input-dark flex-1 min-w-[200px] px-4 py-2 rounded-xl text-sm">
+            <button id="favFilterBtn" onclick="toggleFavFilter()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer">★ รายการโปรด</button>
+            <button onclick="resetFilters()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer">รีเซ็ตตัวกรอง</button>
+          </div>
+          <div id="categoryFilterBar" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h2 class="text-base font-semibold text-white">WebApp Hub &amp; Connected Systems</h2>
+          <span id="appCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0 แอป</span>
+        </div>
+        <span id="activeContextLabel" class="text-xs text-cyan-300">บริบท: ทั้งหมด</span>
+      </div>
+      <div id="appGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="emptyAppsState" class="hidden bento-card p-10 text-center text-slate-400 text-sm">ไม่พบ WebApp ที่ตรงกับเงื่อนไขหรือสิทธิ์ของคุณ</div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 pt-4 pb-6">
+      ระบบนี้ พัฒนาโดย AN Anwar • Dark Bento Smart Hub
+    </footer>
+  </div>
+
+  <nav class="mobile-nav md:hidden px-2 py-1.5 grid grid-cols-4 gap-1 text-center">
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="py-1.5 rounded-xl flex flex-col items-center justify-center text-emerald-300 active:bg-slate-800/60 cursor-pointer">
+      <span class="text-base leading-none">🏠</span>
+      <span class="text-[10px] mt-1 font-medium">หน้าหลัก</span>
+    </button>
+    <button onclick="openCmdPalette()" class="py-1.5 rounded-xl flex flex-col items-center justify-center text-slate-300 active:bg-slate-800/60 cursor-pointer">
+      <span class="text-base leading-none">🔍</span>
+      <span class="text-[10px] mt-1 font-medium">ค้นหา</span>
+    </button>
+    <button onclick="document.getElementById('schoolContextList').scrollIntoView({behavior:'smooth',block:'center'})" class="py-1.5 rounded-xl flex flex-col items-center justify-center text-slate-300 active:bg-slate-800/60 cursor-pointer">
+      <span class="text-base leading-none">🏫</span>
+      <span class="text-[10px] mt-1 font-medium">โรงเรียน</span>
+    </button>
+    <button onclick="if(getCurrentUser()?.role==='admin'){openAdminPanel();}else{if(!keypadOpen)toggleKeypad();window.scrollTo({top:0,behavior:'smooth'});}" class="py-1.5 rounded-xl flex flex-col items-center justify-center text-slate-300 active:bg-slate-800/60 cursor-pointer">
+      <span class="text-base leading-none">⚙️</span>
+      <span class="text-[10px] mt-1 font-medium">จัดการ</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-medium shadow-xl"></div>
+
+  <!-- Modals -->
+  <div id="cmdModal" class="fixed inset-0 z-[90] hidden items-start justify-center bg-slate-950/70 backdrop-blur-sm p-4 pt-20" onclick="if(event.target===this) closeModal('cmdModal')">
+    <div class="modal-shell w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="p-3 border-b border-slate-800 flex items-center gap-2">
+        <span>⌘</span>
+        <input id="cmdInput" type="text" oninput="renderCmdResults()" placeholder="พิมพ์เพื่อค้นหา WebApp, สลับโรงเรียน, ธีม หรือ Admin..." class="w-full bg-transparent text-sm text-white focus:outline-none">
+        <button onclick="closeModal('cmdModal')" class="text-xs px-2 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer">ESC</button>
+      </div>
+      <div id="cmdResults" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <div id="registerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeModal('registerModal')">
+    <div class="modal-shell w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">สมัครสมาชิกใหม่</h3>
+        <button onclick="closeModal('registerModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="handleRegister(event)" class="space-y-3">
+        <div class="flex items-center gap-3">
+          <div id="regAvatarPreview" class="w-14 h-14 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl overflow-hidden shrink-0">👤</div>
+          <div class="flex-1">
+            <label class="block text-xs text-slate-300 mb-1">อัพโหลดภาพตนเอง (ย่อขนาดอัตโนมัติ)</label>
+            <input type="file" accept="image/*" onchange="handleRegAvatar(event)" class="text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-300 file:cursor-pointer w-full">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">ชื่อ – นามสกุล</label>
+          <input id="regName" type="text" required class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">อีเมล</label>
+          <input id="regEmail" type="email" required class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">ประเภทสมาชิก</label>
+            <select id="regType" onchange="toggleStudentFields('reg')" class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+              <option value="general">ผู้ใช้ทั่วไป</option>
+              <option value="student">นักเรียน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">ตั้งรหัส PIN (4 หลัก)</label>
+            <input id="regPin" type="text" maxlength="4" pattern="[0-9]{4}" required placeholder="เช่น 5555" class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">โรงเรียน / บริบท</label>
+          <select id="regSchool" class="input-dark w-full px-3 py-2 rounded-xl text-sm"></select>
+        </div>
+        <div id="regStudentFields" class="hidden grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">รหัสนักเรียน</label>
+            <input id="regStudentId" type="text" class="input-dark w-full px-2 py-1.5 rounded-lg text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">ชั้น/ห้อง</label>
+            <input id="regGrade" type="text" placeholder="ม.1/1" class="input-dark w-full px-2 py-1.5 rounded-lg text-xs">
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">เลขที่</label>
+            <input id="regNumber" type="text" class="input-dark w-full px-2 py-1.5 rounded-lg text-xs">
+          </div>
+        </div>
+        <button type="submit" class="btn-emerald w-full py-2.5 rounded-xl text-slate-950 font-semibold text-sm cursor-pointer">สร้างบัญชีผู้ใช้</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="editProfileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeModal('editProfileModal')">
+    <div class="modal-shell w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">✏️ แก้ไขโปรไฟล์ส่วนตัว</h3>
+        <button onclick="closeModal('editProfileModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveMyProfile(event)" class="space-y-3">
+        <div class="flex items-center gap-3">
+          <div id="epAvatarPreview" class="w-14 h-14 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl overflow-hidden shrink-0">👤</div>
+          <input type="file" accept="image/*" onchange="handleEditAvatar(event)" class="text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-300 file:cursor-pointer w-full">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">ชื่อ – นามสกุล</label>
+          <input id="epName" type="text" required class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">รหัส PIN ใหม่ (เว้นว่างถ้าไม่เปลี่ยน)</label>
+            <input id="epPin" type="text" maxlength="4" pattern="[0-9]{4}" placeholder="4 หลัก" class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">ชั้น/ห้อง</label>
+            <input id="epGrade" type="text" class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+          </div>
+        </div>
+        <button type="submit" class="btn-emerald w-full py-2.5 rounded-xl text-slate-950 font-semibold text-sm cursor-pointer">บันทึกโปรไฟล์</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="appModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeModal('appModal')">
+    <div class="modal-shell w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="appModalTitle" class="text-base font-bold text-white">เพิ่ม WebApp ใหม่</h3>
+        <button onclick="closeModal('appModal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveApp(event)" class="space-y-3">
+        <input type="hidden" id="appEditId" value="">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">ชื่อแอป</label>
+          <input id="appName" type="text" required class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">ลิงก์ URL (https://...)</label>
+          <input id="appUrl" type="url" required placeholder="https://example.vercel.app" class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">หมวดหมู่หลัก</label>
+            <input id="appMainCat" type="text" required placeholder="การเรียนรู้" class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">หมวดหมู่ย่อย</label>
+            <input id="appSubCat" type="text" placeholder="ทั่วไป" class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">ไอคอน (Emoji หรือ URL)</label>
+            <div class="flex items-center gap-1.5">
+              <input id="appIcon" type="text" value="🌐" class="input-dark w-full px-3 py-2 rounded-xl text-sm text-center">
+              <button type="button" onclick="aiRandomAppIcon()" title="ให้ AI สุ่มไอคอน" class="px-2.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/35 text-purple-200 text-xs shrink-0 cursor-pointer">✨</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">สถานะระบบ</label>
+            <select id="appStatus" class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+              <option value="Online">Online</option>
+              <option value="Exam Mode">Exam Mode</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">โรงเรียน / บริบท</label>
+            <select id="appContextSelect" class="input-dark w-full px-3 py-2 rounded-xl text-sm"></select>
+          </div>
+          <div class="flex items-end pb-2">
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input id="appEmbedOk" type="checkbox" checked class="accent-emerald-500">
+              <span>รองรับ Embed (iframe)</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">คำอธิบายสั้นๆ</label>
+          <input id="appDesc" type="text" class="input-dark w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <button type="submit" class="btn-emerald w-full py-2.5 rounded-xl text-slate-950 font-semibold text-sm cursor-pointer">บันทึก WebApp</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-5" onclick="if(event.target===this) closeModal('adminModal')">
+    <div class="modal-shell w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-white">🛡️ Admin Panel — RBAC, Branding, Audit Log &amp; Backup</h3>
+          <p class="text-[11px] text-slate-400">จัดการสิทธิ์การเข้าถึงหมวดหมู่ ประชาสัมพันธ์ทั้ง 2 จุด โลโก้ ไอคอน และสถานะบัญชีผู้ใช้</p>
+        </div>
+        <button onclick="closeModal('adminModal')" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer shrink-0">✕</button>
+      </div>
+      <div class="px-5 pt-3 border-b border-slate-800 flex flex-wrap gap-2">
+        <button id="tabBtnUsers" onclick="switchAdminTab('users')" class="px-3.5 py-2 text-xs font-medium border-b-2 border-emerald-400 text-emerald-300 cursor-pointer">👥 ผู้ใช้ &amp; สิทธิ์</button>
+        <button id="tabBtnContexts" onclick="switchAdminTab('contexts')" class="px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 cursor-pointer">🏫 จัดการบริบท/โลโก้</button>
+        <button id="tabBtnBrand" onclick="switchAdminTab('brand')" class="px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 cursor-pointer">🎨 ตกแต่งหน้าเว็บ</button>
+        <button id="tabBtnAudit" onclick="switchAdminTab('audit')" class="px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 cursor-pointer">📜 Audit Log</button>
+        <button id="tabBtnBackup" onclick="switchAdminTab('backup')" class="px-3.5 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 cursor-pointer">💾 Import / Export JSON</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <div id="aPanelUsers"></div>
+        <div id="aPanelContexts" class="hidden"></div>
+        <div id="aPanelBrand" class="hidden"></div>
+        <div id="aPanelAudit" class="hidden"></div>
+        <div id="aPanelBackup" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="embedModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/85 backdrop-blur-sm p-3 sm:p-5">
+    <div class="modal-shell flex-1 flex flex-col rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+        <span id="embedTitle" class="text-sm font-semibold text-white truncate">กำลังเปิดแอป...</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="embedNewTab" href="#" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs">เปิดแท็บใหม่ ↗</a>
+          <button onclick="closeEmbedModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs cursor-pointer">ปิด</button>
+        </div>
+      </div>
+      <iframe id="embedFrame" src="" class="w-full flex-1 bg-white border-0"></iframe>
+    </div>
+  </div>
+
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeModal('qrModal')">
+    <div class="modal-shell w-full max-w-xs rounded-2xl bg-slate-900 border border-slate-700 p-5 text-center space-y-3 shadow-2xl">
+      <h3 id="qrTitle" class="text-sm font-bold text-white truncate">QR Code</h3>
+      <div class="bg-white p-3 rounded-xl inline-block">
+        <img id="qrImg" src="" alt="QR Code" class="w-44 h-44 mx-auto">
+      </div>
+      <input id="qrUrlInput" type="text" readonly class="input-dark w-full px-3 py-1.5 rounded-lg text-[11px] text-center">
+      <div class="flex gap-2">
+        <button onclick="copyQrUrl()" class="btn-emerald flex-1 py-2 rounded-xl text-slate-950 text-xs font-semibold cursor-pointer">คัดลอกลิงก์</button>
+        <button onclick="closeModal('qrModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs cursor-pointer">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'edutech_bento_portal_v2';
+
+    const DEFAULT_BRAND = {
+      title: 'AN Anwar',
+      badge: 'ADMIN HUB',
+      subtitle: 'EduTech Portal • Personal WebApp Gateway & System Owner',
+      logo: 'AN',
+      bgImage: '',
+      icons: { keypad: '🔐', school: '🏫', cmd: '⌘', appDefault: '🌐' }
+    };
+
+    const DEFAULT_ANNOUNCEMENT = {
+      enabled: true,
+      text: 'ยินดีต้อนรับสู่ EduTech Portal — ประกาศสำคัญและข่าวสารประชาสัมพันธ์จะแสดงที่นี่',
+      imageUrl: '', fileName: '', fileUrl: ''
+    };
+    const DEFAULT_SIDEBAR_ANNOUNCEMENT = {
+      enabled: true,
+      text: 'พื้นที่ประชาสัมพันธ์ข่าวสาร กิจกรรมโรงเรียน หรือเอกสารสำคัญ',
+      imageUrl: '', fileName: '', fileUrl: ''
+    };
+
+    const AI_ICON_POOL = [
+      '🚀', '⚡', '🤖', '🧠', '💡', '🛰️', '🔮', '🎯', '🛡️', '🌐',
+      '📚', '🎓', '🏫', '🔬', '🧪', '💻', '🖥️', '📱', '📊', '📈',
+      '🎨', '✨', '🌟', '🔥', '💎', '🦾', '⚙️', '🔧', '📡', '🗂️',
+      '📝', '📤', '📥', '🔍', '🔐', '🗝️', '🏆', '🧭', '🪐', '🧩'
+    ];
+
+    const DEFAULT_CONTEXTS = [
+      { id: 'ctx-brf', name: 'โรงเรียนบ้านรถไฟ', sub: 'Ban Rodfai School (BRF)', logo: '🏫', status: 'Active' },
+      { id: 'ctx-wpm', name: 'โรงเรียนวิทยปัญญามัธยม', sub: 'Witthayapanya Matthayom', logo: '🎓', status: 'Online' }
+    ];
+
+    const DEFAULT_APPS = [
+      { id: 'a1', name: 'IoT 3D Learning WebApp', url: 'https://example.vercel.app', mainCat: 'การเรียนรู้', subCat: 'IoT & 3D', icon: '🤖', desc: 'บทเรียน IoT 6 คอร์ส พร้อมโมเดล 3D โต้ตอบได้', status: 'Online', embedOk: true, contextId: 'ctx-brf' },
+      { id: 'a2', name: 'Sensor Dashboard', url: 'https://script.google.com', mainCat: 'IoT & ฮาร์ดแวร์', subCat: 'Dashboard', icon: '🌡️', desc: 'ดูค่าอุณหภูมิและความชื้นแบบเรียลไทม์', status: 'Online', embedOk: false, contextId: 'ctx-brf' },
+      { id: 'a3', name: 'ระบบส่งงานออนไลน์ AI Portal', url: 'https://sites.google.com', mainCat: 'ระบบโรงเรียน', subCat: 'AI Grading', icon: '📤', desc: 'ส่งงานนักเรียนพร้อมตรวจคัดกรองและสรุปผลด้วย AI', status: 'Online', embedOk: false, contextId: 'ctx-brf' },
+      { id: 'a4', name: 'Online Computing Exam', url: 'https://example.com', mainCat: 'ระบบโรงเรียน', subCat: 'ข้อสอบออนไลน์', icon: '📝', desc: 'ระบบสอบวิทยาการคำนวณ จับเวลาและป้องกันการสลับแท็บ', status: 'Exam Mode', embedOk: true, contextId: 'ctx-wpm' },
+      { id: 'a5', name: 'AI Video Automation', url: 'https://example.org', mainCat: 'การเรียนรู้', subCat: 'สื่อการสอน AI', icon: '🎬', desc: 'สร้างสื่อการสอนด้วยปัญญาประดิษฐ์', status: 'Online', embedOk: true, contextId: 'ctx-wpm' }
+    ];
+
+    const DEFAULT_USERS = [
+      { id: 'u-admin', name: 'AN Anwar (Admin)', email: 'admin@edutech.local', pin: '1234', role: 'admin', status: 'active', memberType: 'general', schoolId: 'ctx-brf', avatar: '', allowedCategories: ['การเรียนรู้', 'IoT & ฮาร์ดแวร์', 'ระบบโรงเรียน'], allowedContexts: ['ctx-brf', 'ctx-wpm'] },
+      { id: 'u-student', name: 'นักเรียนทดสอบ (User)', email: 'student@edutech.local', pin: '0000', role: 'user', status: 'active', memberType: 'student', schoolId: 'ctx-brf', studentId: '67001', grade: 'ม.1/1', number: '1', avatar: '', allowedCategories: ['ระบบโรงเรียน'], allowedContexts: ['ctx-brf'] }
+    ];
+
+    function normalizeFavorites(rawFavs) {
+      if (Array.isArray(rawFavs)) return { 'u-admin': rawFavs, guest: [] };
+      if (rawFavs && typeof rawFavs === 'object') return rawFavs;
+      return {};
+    }
+
+    let state = loadState();
+    let { brand, contexts, apps, users, auditLogs, favorites, publicCategories, announcement, sidebarAnnouncement } = state;
+    // ค่าเริ่มต้นเป็น '' (ว่าง) เพื่อบังคับโหมด Guest เสมอ
+    let currentUserId = localStorage.getItem('edutech_current_user') || '';
+    let pinBuffer = '';
+    let maskPin = true;
+    let keypadOpen = false;
+    let currentCategory = 'ทั้งหมด';
+    let currentContextFilter = 'all';
+    let favOnly = false;
+    let currentLang = localStorage.getItem('edutech_lang') || 'TH';
+    let regAvatarTemp = '';
+    let editAvatarTemp = '';
+    let adminUserSearch = '';
+
+    function getUserFavs() {
+      const key = currentUserId || 'guest';
+      if (!favorites || typeof favorites !== 'object' || Array.isArray(favorites)) {
+        favorites = normalizeFavorites(favorites);
+      }
+      if (!Array.isArray(favorites[key])) favorites[key] = [];
+      return favorites[key];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            brand: { ...DEFAULT_BRAND, ...(parsed.brand || {}), icons: { ...DEFAULT_BRAND.icons, ...(parsed.brand?.icons || {}) } },
+            contexts: parsed.contexts || [...DEFAULT_CONTEXTS],
+            apps: parsed.apps || [...DEFAULT_APPS],
+            users: parsed.users || [...DEFAULT_USERS],
+            auditLogs: parsed.auditLogs || [],
+            favorites: normalizeFavorites(parsed.favorites),
+            publicCategories: Array.isArray(parsed.publicCategories) ? parsed.publicCategories : ['การเรียนรู้'],
+            announcement: { ...DEFAULT_ANNOUNCEMENT, ...(parsed.announcement || {}) },
+            sidebarAnnouncement: { ...DEFAULT_SIDEBAR_ANNOUNCEMENT, ...(parsed.sidebarAnnouncement || {}) }
+          };
+        }
+      } catch (e) {}
+      return {
+        brand: { ...DEFAULT_BRAND, icons: { ...DEFAULT_BRAND.icons } },
+        contexts: [...DEFAULT_CONTEXTS],
+        apps: [...DEFAULT_APPS],
+        users: [...DEFAULT_USERS],
+        auditLogs: [{ time: new Date().toLocaleString('th-TH'), action: 'SYSTEM_INIT', detail: 'เริ่มต้นระบบ EduTech Portal' }],
+        favorites: { 'u-admin': ['a1', 'a3'], guest: [] },
+        publicCategories: ['การเรียนรู้'],
+        announcement: { ...DEFAULT_ANNOUNCEMENT },
+        sidebarAnnouncement: { ...DEFAULT_SIDEBAR_ANNOUNCEMENT }
+      };
+    }
+
+    function compressImageFile(file, maxWidth = 960, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let cloudSyncTimer = null;
+    let cloudSyncInProgress = false;
+    function getPortalState() {
+      return { brand, contexts, apps, users, auditLogs, favorites, publicCategories, announcement, sidebarAnnouncement };
+    }
+    function saveAll() {
+      const payload = JSON.stringify(getPortalState());
+      try { localStorage.setItem(STORAGE_KEY, payload); }
+      catch (err) { showToast('พื้นที่จัดเก็บในเบราว์เซอร์เต็ม กรุณาลดขนาดรูป/ไฟล์แนบ'); }
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => pushToCloud(), 900);
+    }
+    async function pushToCloud(silent = false) {
+      if (cloudSyncInProgress) return;
+      cloudSyncInProgress = true;
+      try {
+        const response = await fetch('/api/state', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(getPortalState())
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) throw new Error(result.error || `HTTP ${response.status}`);
+        if (!silent) showToast('ซิงก์ข้อมูลขึ้น Vercel Postgres สำเร็จ');
+      } catch (err) {
+        console.warn('Cloud sync unavailable:', err);
+        if (!silent) showToast('บันทึกในเครื่องแล้ว (Local Only)');
+      } finally { cloudSyncInProgress = false; }
+    }
+    async function pullFromCloud() {
+      const status = document.querySelector('[data-cloud-status]');
+      try {
+        const response = await fetch('/api/state', { headers: { 'Accept': 'application/json' } });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || `HTTP ${response.status}`);
+        if (result.data && Object.keys(result.data).length) {
+          const d = result.data;
+          brand = { ...DEFAULT_BRAND, ...(d.brand || {}), icons: { ...DEFAULT_BRAND.icons, ...(d.brand?.icons || {}) } };
+          contexts = d.contexts || contexts; apps = d.apps || apps; users = d.users || users;
+          auditLogs = d.auditLogs || auditLogs;
+          favorites = d.favorites !== undefined ? normalizeFavorites(d.favorites) : favorites;
+          publicCategories = d.publicCategories || publicCategories;
+          announcement = { ...DEFAULT_ANNOUNCEMENT, ...(d.announcement || {}) };
+          sidebarAnnouncement = { ...DEFAULT_SIDEBAR_ANNOUNCEMENT, ...(d.sidebarAnnouncement || {}) };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(getPortalState()));
+          refreshUI();
+        } else {
+          await pushToCloud(true);
+        }
+        if (status) { status.textContent = '● Cloud Connected'; status.className = 'text-[10px] text-emerald-400 font-medium'; }
+      } catch (err) {
+        console.warn('Cloud load unavailable:', err);
+        if (status) { status.textContent = '● Local Only'; status.className = 'text-[10px] text-amber-400 font-medium'; }
+      }
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+    function getCurrentUser() { return users.find(u => u.id === currentUserId) || null; }
+    function getAllCategories() { return [...new Set(apps.map(a => a.mainCat))]; }
+    function logAudit(action, detail) {
+      auditLogs.unshift({ time: new Date().toLocaleString('th-TH'), action, detail });
+      if (auditLogs.length > 60) auditLogs.pop();
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+    function openModal(id) {
+      const el = document.getElementById(id); if (!el) return;
+      el.classList.remove('hidden'); el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id); if (!el) return;
+      el.classList.add('hidden'); el.classList.remove('flex');
+    }
+    function pickAiIcon() { return AI_ICON_POOL[Math.floor(Math.random() * AI_ICON_POOL.length)]; }
+    function renderAnyIcon(val, sizeCls = 'w-full h-full') {
+      if (val && (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('data:image/'))) {
+        return `<img src="${esc(val)}" alt="icon" class="${sizeCls} object-cover rounded-lg">`;
+      }
+      return esc(val || '🌐');
+    }
+    function aiRandomAppIcon() {
+      const icon = pickAiIcon();
+      document.getElementById('appIcon').value = icon;
+      showToast(`AI สุ่มไอคอนให้แล้ว: ${icon}`);
+    }
+    function aiRandomAllPortalIcons() {
+      brand.icons = brand.icons || { ...DEFAULT_BRAND.icons };
+      brand.logo = pickAiIcon();
+      brand.icons.keypad = pickAiIcon();
+      brand.icons.school = pickAiIcon();
+      brand.icons.cmd = pickAiIcon();
+      apps.forEach(a => { a.icon = pickAiIcon(); });
+      logAudit('AI_RANDOM_ICONS', 'ให้ AI สุ่มไอคอนทั้งหมดบนเว็บ');
+      saveAll(); refreshUI(); renderAdminBrand();
+      showToast('✨ AI สุ่มไอคอนทั้งหมดบนเว็บเรียบร้อยแล้ว!');
+    }
+    function applyBrand() {
+      brand.icons = { ...DEFAULT_BRAND.icons, ...(brand.icons || {}) };
+      const logoBox = document.getElementById('brandLogoBox');
+      if (logoBox) {
+        if (brand.logo && (brand.logo.startsWith('http://') || brand.logo.startsWith('https://') || brand.logo.startsWith('data:image/'))) {
+          logoBox.innerHTML = `<img src="${esc(brand.logo)}" alt="logo" class="w-full h-full object-cover">`;
+        } else { logoBox.textContent = brand.logo || 'AN'; }
+      }
+      const uiKeypad = document.getElementById('uiIconKeypad');
+      if (uiKeypad) uiKeypad.innerHTML = renderAnyIcon(brand.icons.keypad, 'w-7 h-7');
+      const uiSchool = document.getElementById('uiIconSchool');
+      if (uiSchool) uiSchool.innerHTML = renderAnyIcon(brand.icons.school, 'w-5 h-5');
+      const cmdBtn = document.getElementById('cmdTriggerBtn');
+      if (cmdBtn) {
+        const iconSpan = cmdBtn.querySelector('span:first-child');
+        if (iconSpan) iconSpan.innerHTML = renderAnyIcon(brand.icons.cmd, 'w-4 h-4 inline-block');
+      }
+      document.getElementById('brandTitle').textContent = brand.title || 'AN Anwar';
+      document.getElementById('brandBadge').textContent = brand.badge || 'ADMIN HUB';
+      document.getElementById('brandSubtitle').textContent = brand.subtitle || '';
+      const bgLayer = document.getElementById('customBgLayer');
+      if (brand.bgImage) { bgLayer.style.backgroundImage = `url('${brand.bgImage}')`; bgLayer.classList.remove('hidden'); }
+      else { bgLayer.style.backgroundImage = ''; bgLayer.classList.add('hidden'); }
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-mode');
+      localStorage.setItem('edutech_theme', isLight ? 'light' : 'dark');
+      document.getElementById('themeBtn').textContent = isLight ? '🌙 Dark' : '☀️ Light';
+    }
+    function toggleLang() {
+      currentLang = currentLang === 'TH' ? 'EN' : 'TH';
+      localStorage.setItem('edutech_lang', currentLang);
+      document.getElementById('langBtn').textContent = `🌐 ${currentLang}`;
+      document.getElementById('lblCmdQuick').textContent = currentLang === 'TH' ? 'ค้นหาด่วน' : 'Quick Search';
+      document.getElementById('searchInput').placeholder = currentLang === 'TH' ? '🔍 ค้นหา WebApp, หมวดหมู่, โรงเรียน...' : '🔍 Search WebApps, categories, schools...';
+      document.getElementById('lblRegisterLink').textContent = currentLang === 'TH' ? 'สมัคร' : 'Register';
+      document.getElementById('favFilterBtn').textContent = currentLang === 'TH' ? '★ รายการโปรด' : '★ Favorites';
+    }
+
+    function toggleKeypad() {
+      keypadOpen = !keypadOpen;
+      document.getElementById('keypadBody').classList.toggle('hidden', !keypadOpen);
+      document.getElementById('keypadCollapsedPill').classList.toggle('hidden', keypadOpen);
+      document.getElementById('keypadToggleBtn').textContent = keypadOpen ? '▲' : '▼';
+      document.getElementById('keypadSubtext').textContent = keypadOpen ? 'ใส่รหัส PIN เพื่อเข้าสู่ระบบ' : 'ซ่อนอยู่ (คลิกเพื่อเปิด)';
+    }
+    function togglePinMask() { maskPin = !maskPin; document.getElementById('pinMaskBtn').textContent = maskPin ? '👁️' : '🙈'; renderPinDisplay(); }
+    function renderPinDisplay() {
+      const box = document.getElementById('pinDisplay'); let html = '';
+      for (let i = 0; i < 4; i++) {
+        if (i < pinBuffer.length) html += maskPin ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>` : `<span class="text-emerald-300 font-bold">${esc(pinBuffer[i])}</span>`;
+        else html += `<span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>`;
+      }
+      box.innerHTML = html;
+    }
+    function pressPin(d) { if (pinBuffer.length >= 4) return; pinBuffer += d; renderPinDisplay(); if (pinBuffer.length === 4) submitPin(); }
+    function clearPin() { pinBuffer = ''; renderPinDisplay(); }
+    function submitPin() {
+      const u = users.find(x => x.pin === pinBuffer);
+      if (!u) { showToast('รหัส PIN ไม่ถูกต้อง'); clearPin(); return; }
+      if (u.status === 'suspended') { showToast('บัญชีนี้ถูกระงับการใช้งาน'); clearPin(); return; }
+      if (u.status === 'pending') { showToast('บัญชีนี้รอการอนุมัติจาก Admin'); clearPin(); return; }
+      currentUserId = u.id; localStorage.setItem('edutech_current_user', u.id);
+      logAudit('LOGIN', `${u.name} (${u.role}) เข้าสู่ระบบ`); saveAll(); clearPin();
+      if (keypadOpen) toggleKeypad(); refreshUI(); showToast(`ยินดีต้อนรับ ${u.name}`);
+    }
+    function logoutUser() {
+      const u = getCurrentUser(); if (u) logAudit('LOGOUT', `${u.name} ออกจากระบบ`);
+      currentUserId = ''; localStorage.removeItem('edutech_current_user');
+      saveAll(); refreshUI(); showToast('ออกจากระบบเรียบร้อยแล้ว');
+    }
+
+    function renderContextLogo(logo) { return renderAnyIcon(logo || '🏫', 'w-full h-full'); }
+    function renderSchoolContexts() {
+      const user = getCurrentUser();
+      const box = document.getElementById('schoolContextList');
+      const allowed = !user || user.role === 'admin' ? contexts : contexts.filter(c => (user.allowedContexts || [user.schoolId]).includes(c.id));
+      box.innerHTML = allowed.map(c => {
+        const active = currentContextFilter === c.id;
+        return `
+          <button onclick="setContextFilter('${esc(c.id)}')" class="w-full text-left p-3 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer ${active ? 'bg-emerald-500/15 border-emerald-400/50' : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl shrink-0 overflow-hidden">${renderContextLogo(c.logo)}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-white truncate">${esc(c.name)}</div>
+                <div class="text-[11px] text-slate-400 truncate">${esc(c.sub || '')}</div>
+              </div>
+            </div>
+            <span class="text-[10px] px-2.5 py-1 rounded-full shrink-0 font-medium ${c.status === 'Active' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-cyan-500/20 text-cyan-300'}">${esc(c.status)}</span>
+          </button>`;
+      }).join('');
+    }
+    function setContextFilter(ctxId) {
+      currentContextFilter = currentContextFilter === ctxId ? 'all' : ctxId;
+      const c = contexts.find(x => x.id === currentContextFilter);
+      document.getElementById('activeContextLabel').textContent = `บริบท: ${c ? c.name : 'ทั้งหมด'}`;
+      renderSchoolContexts(); renderApps();
+    }
+    function populateAppContextSelect() {
+      const html = contexts.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      const el1 = document.getElementById('appContextSelect'); const el2 = document.getElementById('regSchool');
+      if (el1) el1.innerHTML = html; if (el2) el2.innerHTML = html;
+    }
+
+    function renderProfileAndGauges() {
+      const user = getCurrentUser(); const isAdmin = user && user.role === 'admin';
+      document.getElementById('topAdminBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('topAddAppBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('manageCtxBtn').classList.toggle('hidden', !isAdmin);
+      const avatarBox = document.getElementById('profileAvatar');
+      if (user && user.avatar) avatarBox.innerHTML = `<img src="${esc(user.avatar)}" alt="avatar" class="w-full h-full object-cover">`;
+      else avatarBox.textContent = isAdmin ? '🛡️' : (user ? (user.memberType === 'student' ? '🎓' : '👤') : '🔒');
+      document.getElementById('profileName').textContent = user ? user.name : 'ผู้เยี่ยมชม (Guest)';
+      document.getElementById('profileEmail').textContent = user ? `${user.email}${user.grade ? ` • ${user.grade}` : ''}` : 'คลิก Access Keypad เพื่อใส่ PIN';
+      const rb = document.getElementById('profileRoleBadge');
+      rb.textContent = user ? user.role.toUpperCase() : 'GUEST';
+      rb.className = `text-[11px] px-2.5 py-0.5 rounded-full font-semibold uppercase ${isAdmin ? 'bg-amber-500/20 text-amber-300 border border-amber-400/35' : (user ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-700/70 text-slate-300')}`;
+      const act = document.getElementById('profileActions');
+      act.innerHTML = user
+        ? `<button onclick="openEditProfile()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-300 text-xs font-medium cursor-pointer">✏️ แก้ไขโปรไฟล์</button>
+           <button onclick="logoutUser()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-300 text-xs font-medium cursor-pointer">ออกจากระบบ</button>`
+        : `<button onclick="if(!keypadOpen) toggleKeypad()" class="btn-emerald px-4 py-2 rounded-xl text-slate-950 text-xs font-semibold cursor-pointer">🔑 เข้าสู่ระบบ</button>`;
+      const allCats = getAllCategories();
+      const allowedCats = isAdmin ? allCats : (user ? (user.allowedCategories || []) : (publicCategories || []));
+      document.getElementById('profileAllowedCats').innerHTML = allowedCats.length
+        ? allowedCats.map(c => `<span class="text-xs px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">${esc(c)}</span>`).join('')
+        : `<span class="text-xs text-slate-500">ไม่มีสิทธิ์เข้าถึงหมวดหมู่ (กรุณาเข้าสู่ระบบ)</span>`;
+      const visibleApps = apps.filter(a => isAdmin || allowedCats.includes(a.mainCat));
+      const onlineApps = visibleApps.filter(a => a.status === 'Online').length;
+      const pct = allCats.length ? Math.round((allowedCats.length / allCats.length) * 100) : 0;
+      document.getElementById('gaugeTotalVal').textContent = visibleApps.length;
+      document.getElementById('gaugeTotalArc').setAttribute('stroke-dasharray', `${Math.min(100, (visibleApps.length / Math.max(1, apps.length)) * 105)} 120`);
+      document.getElementById('gaugeOnlineVal').textContent = onlineApps;
+      document.getElementById('gaugeOnlineArc').setAttribute('stroke-dasharray', `${Math.min(100, (onlineApps / Math.max(1, visibleApps.length)) * 105)} 120`);
+      document.getElementById('gaugeCatVal').textContent = allowedCats.length;
+      document.getElementById('gaugeCatArc').setAttribute('stroke-dasharray', `${Math.min(100, (allowedCats.length / Math.max(1, allCats.length)) * 105)} 120`);
+      document.getElementById('gaugeAccessVal').textContent = `${pct}%`;
+      document.getElementById('gaugeAccessArc').setAttribute('stroke-dasharray', `${pct} 120`);
+      document.getElementById('gaugeAccessLbl').textContent = user ? user.role.toUpperCase() : 'GUEST';
+      document.getElementById('clockActiveUsers').textContent = `Active: ${users.filter(u => u.status === 'active').length}`;
+    }
+
+    function renderCategoryBar() {
+      const user = getCurrentUser(); const isAdmin = user && user.role === 'admin';
+      const cats = isAdmin ? getAllCategories() : (user ? (user.allowedCategories || []) : (publicCategories || []));
+      document.getElementById('categoryFilterBar').innerHTML = ['ทั้งหมด', ...cats].map(c => `
+        <button onclick="setCatFilter('${esc(c)}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${currentCategory === c ? 'btn-emerald text-slate-950 font-semibold' : 'bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-emerald-400/40'}">${esc(c)}</button>
+      `).join('');
+    }
+    function setCatFilter(c) { currentCategory = c; renderCategoryBar(); renderApps(); }
+    function toggleFavFilter() {
+      favOnly = !favOnly; const btn = document.getElementById('favFilterBtn');
+      btn.classList.toggle('border-amber-400', favOnly); btn.classList.toggle('text-amber-300', favOnly); renderApps();
+    }
+    function resetFilters() {
+      currentCategory = 'ทั้งหมด'; currentContextFilter = 'all'; favOnly = false;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('activeContextLabel').textContent = 'บริบท: ทั้งหมด';
+      document.getElementById('favFilterBtn').classList.remove('border-amber-400', 'text-amber-300');
+      renderSchoolContexts(); renderCategoryBar(); renderApps();
+    }
+    function toggleFav(id) {
+      const list = getUserFavs();
+      const i = list.indexOf(id);
+      if (i >= 0) list.splice(i, 1); else list.push(id);
+      saveAll(); renderApps();
+    }
+    function renderApps() {
+      const user = getCurrentUser(); const isAdmin = user && user.role === 'admin';
+      const allowedCats = isAdmin ? getAllCategories() : (user ? (user.allowedCategories || []) : (publicCategories || []));
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const userFavs = getUserFavs();
+      const filtered = apps.filter(a => {
+        if (!isAdmin && !allowedCats.includes(a.mainCat)) return false;
+        if (currentCategory !== 'ทั้งหมด' && a.mainCat !== currentCategory) return false;
+        if (currentContextFilter !== 'all' && a.contextId !== currentContextFilter) return false;
+        if (favOnly && !userFavs.includes(a.id)) return false;
+        const ctxName = (contexts.find(c => c.id === a.contextId)?.name || '').toLowerCase();
+        return a.name.toLowerCase().includes(q) || a.mainCat.toLowerCase().includes(q) || (a.desc || '').toLowerCase().includes(q) || ctxName.includes(q);
+      });
+      document.getElementById('appCountBadge').textContent = `${filtered.length} แอป`;
+      const grid = document.getElementById('appGrid'); const empty = document.getElementById('emptyAppsState');
+      if (!filtered.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map((a, idx) => {
+        const isFav = userFavs.includes(a.id);
+        const ctx = contexts.find(c => c.id === a.contextId);
+        const statusCls = a.status === 'Online' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : (a.status === 'Exam Mode' ? 'bg-amber-500/20 text-amber-300 border-amber-400/30' : 'bg-rose-500/20 text-rose-300 border-rose-400/30');
+        return `
+          <div class="bento-card stagger-card p-5 flex flex-col justify-between group" style="animation-delay:${idx * 55}ms">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3.5">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-slate-800/90 to-cyan-500/20 border border-emerald-400/25 flex items-center justify-center text-4xl shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-200 overflow-hidden">${renderAnyIcon(a.icon || '🌐', 'w-full h-full')}</div>
+                  <div class="min-w-0">
+                    <h3 class="text-lg font-bold text-white leading-snug truncate">${esc(a.name)}</h3>
+                    <div class="text-xs text-cyan-300 truncate">${esc(a.mainCat)} • ${esc(a.subCat || 'ทั่วไป')}</div>
+                  </div>
+                </div>
+                <button onclick="toggleFav('${esc(a.id)}')" class="text-xl cursor-pointer shrink-0 ${isFav ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}">${isFav ? '★' : '☆'}</button>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed min-h-[34px]">${esc(a.desc || a.url)}</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                <span class="text-[10px] px-2 py-0.5 rounded-full border ${statusCls}">● ${esc(a.status)}</span>
+                ${ctx ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${esc(ctx.name)}</span>` : ''}
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-400">${a.embedOk ? 'Embed Ready' : 'New Tab'}</span>
+              </div>
+            </div>
+            <div class="mt-4 pt-3.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <a href="${esc(a.url)}" target="_blank" class="btn-emerald px-3 py-1.5 rounded-xl text-slate-950 text-xs font-semibold">เปิดแท็บใหม่</a>
+                ${a.embedOk ? `<button onclick="openEmbed('${esc(a.name)}','${esc(a.url)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs cursor-pointer">เปิดในนี้</button>` : ''}
+                <button onclick="openQr('${esc(a.name)}','${esc(a.url)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs cursor-pointer">QR</button>
+              </div>
+              ${isAdmin ? `
+                <div class="flex gap-1">
+                  <button onclick="openAppModal('${esc(a.id)}')" class="p-1.5 text-slate-400 hover:text-emerald-300 text-xs cursor-pointer">✏️</button>
+                  <button onclick="deleteApp('${esc(a.id)}')" class="p-1.5 text-slate-400 hover:text-rose-400 text-xs cursor-pointer">🗑️</button>
+                </div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openAppModal(id = '') {
+      populateAppContextSelect(); document.getElementById('appEditId').value = id;
+      if (id) {
+        const a = apps.find(x => x.id === id); if (!a) return;
+        document.getElementById('appModalTitle').textContent = 'แก้ไข WebApp';
+        document.getElementById('appName').value = a.name; document.getElementById('appUrl').value = a.url;
+        document.getElementById('appMainCat').value = a.mainCat; document.getElementById('appSubCat').value = a.subCat || '';
+        document.getElementById('appIcon').value = a.icon || '🌐'; document.getElementById('appStatus').value = a.status || 'Online';
+        document.getElementById('appContextSelect').value = a.contextId || contexts[0]?.id || '';
+        document.getElementById('appEmbedOk').checked = !!a.embedOk; document.getElementById('appDesc').value = a.desc || '';
+      } else {
+        document.getElementById('appModalTitle').textContent = 'เพิ่ม WebApp ใหม่';
+        document.getElementById('appName').value = ''; document.getElementById('appUrl').value = '';
+        document.getElementById('appMainCat').value = 'การเรียนรู้'; document.getElementById('appSubCat').value = 'ทั่วไป';
+        document.getElementById('appIcon').value = '🌐'; document.getElementById('appStatus').value = 'Online';
+        document.getElementById('appEmbedOk').checked = true; document.getElementById('appDesc').value = '';
+      }
+      openModal('appModal');
+    }
+    function saveApp(e) {
+      e.preventDefault(); const id = document.getElementById('appEditId').value;
+      const data = {
+        id: id || `app-${Date.now()}`, name: document.getElementById('appName').value.trim(),
+        url: document.getElementById('appUrl').value.trim(), mainCat: document.getElementById('appMainCat').value.trim() || 'ทั่วไป',
+        subCat: document.getElementById('appSubCat').value.trim() || 'ทั่วไป', icon: document.getElementById('appIcon').value.trim() || '🌐',
+        status: document.getElementById('appStatus').value, contextId: document.getElementById('appContextSelect').value,
+        embedOk: document.getElementById('appEmbedOk').checked, desc: document.getElementById('appDesc').value.trim()
+      };
+      if (id) { const idx = apps.findIndex(x => x.id === id); if (idx >= 0) apps[idx] = data; logAudit('EDIT_APP', `แก้ไขแอป: ${data.name}`); }
+      else { apps.unshift(data); logAudit('ADD_APP', `เพิ่มแอปใหม่: ${data.name}`); }
+      saveAll(); closeModal('appModal'); refreshUI(); showToast('บันทึก WebApp เรียบร้อยแล้ว');
+    }
+    function deleteApp(id) {
+      const a = apps.find(x => x.id === id); if (!a) return;
+      apps = apps.filter(x => x.id !== id); logAudit('DELETE_APP', `ลบแอป: ${a.name}`);
+      saveAll(); refreshUI(); showToast(`ลบ "${a.name}" แล้ว`);
+    }
+
+    function openRegisterModal() { populateAppContextSelect(); regAvatarTemp = ''; document.getElementById('regAvatarPreview').innerHTML = '👤'; openModal('registerModal'); }
+    function toggleStudentFields(prefix) { document.getElementById(`${prefix}StudentFields`).classList.toggle('hidden', document.getElementById(`${prefix}Type`).value !== 'student'); }
+    async function handleRegAvatar(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        regAvatarTemp = await compressImageFile(f, 320, 0.72);
+        document.getElementById('regAvatarPreview').innerHTML = `<img src="${regAvatarTemp}" class="w-full h-full object-cover">`;
+        showToast('ย่อขนาดรูปโปรไฟล์เรียบร้อยแล้ว');
+      } catch (err) { showToast('ไม่สามารถประมวลผลรูปภาพนี้ได้'); }
+    }
+    function handleRegister(e) {
+      e.preventDefault(); const schoolId = document.getElementById('regSchool').value;
+      const u = {
+        id: `u-${Date.now()}`, name: document.getElementById('regName').value.trim(), email: document.getElementById('regEmail').value.trim(),
+        pin: document.getElementById('regPin').value.trim(), role: 'user', status: 'active', memberType: document.getElementById('regType').value,
+        schoolId, studentId: document.getElementById('regStudentId').value.trim(), grade: document.getElementById('regGrade').value.trim(),
+        number: document.getElementById('regNumber').value.trim(), avatar: regAvatarTemp, allowedCategories: [getAllCategories()[0] || 'การเรียนรู้'], allowedContexts: [schoolId]
+      };
+      users.push(u); currentUserId = u.id; localStorage.setItem('edutech_current_user', u.id);
+      logAudit('REGISTER', `สมัครสมาชิกใหม่: ${u.name}`); saveAll(); closeModal('registerModal'); refreshUI(); showToast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับ ${u.name}`);
+    }
+    function openEditProfile() {
+      const u = getCurrentUser(); if (!u) return; editAvatarTemp = u.avatar || '';
+      document.getElementById('epAvatarPreview').innerHTML = u.avatar ? `<img src="${esc(u.avatar)}" class="w-full h-full object-cover">` : '👤';
+      document.getElementById('epName').value = u.name; document.getElementById('epPin').value = ''; document.getElementById('epGrade').value = u.grade || '';
+      openModal('editProfileModal');
+    }
+    async function handleEditAvatar(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        editAvatarTemp = await compressImageFile(f, 320, 0.72);
+        document.getElementById('epAvatarPreview').innerHTML = `<img src="${editAvatarTemp}" class="w-full h-full object-cover">`;
+        showToast('ย่อขนาดรูปโปรไฟล์เรียบร้อยแล้ว');
+      } catch (err) { showToast('ไม่สามารถประมวลผลรูปภาพนี้ได้'); }
+    }
+    function saveMyProfile(e) {
+      e.preventDefault(); const u = getCurrentUser(); if (!u) return;
+      u.name = document.getElementById('epName').value.trim(); u.grade = document.getElementById('epGrade').value.trim(); u.avatar = editAvatarTemp;
+      const newPin = document.getElementById('epPin').value.trim(); if (newPin.length === 4) u.pin = newPin;
+      logAudit('EDIT_PROFILE', `${u.name} แก้ไขโปรไฟล์`); saveAll(); closeModal('editProfileModal'); refreshUI(); showToast('บันทึกโปรไฟล์เรียบร้อยแล้ว');
+    }
+
+    function openEmbed(name, url) { document.getElementById('embedTitle').textContent = name; document.getElementById('embedNewTab').href = url; document.getElementById('embedFrame').src = url; openModal('embedModal'); }
+    function closeEmbedModal() { document.getElementById('embedFrame').src = ''; closeModal('embedModal'); }
+    function openQr(name, url) {
+      document.getElementById('qrTitle').textContent = name; document.getElementById('qrUrlInput').value = url;
+      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`; openModal('qrModal');
+    }
+    function copyQrUrl() { const input = document.getElementById('qrUrlInput'); input.select(); document.execCommand('copy'); showToast('คัดลอกลิงก์แล้ว'); }
+
+    function openAdminPanel(tab = 'users') {
+      const u = getCurrentUser(); if (!u || u.role !== 'admin') return;
+      switchAdminTab(tab); openModal('adminModal');
+    }
+    function switchAdminTab(tab) {
+      ['users', 'contexts', 'brand', 'audit', 'backup'].forEach(t => {
+        const panel = document.getElementById(`aPanel${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        panel.classList.toggle('hidden', t !== tab);
+        btn.classList.toggle('border-emerald-400', t === tab); btn.classList.toggle('text-emerald-300', t === tab);
+        btn.classList.toggle('border-transparent', t !== tab); btn.classList.toggle('text-slate-400', t !== tab);
+      });
+      if (tab === 'users') renderAdminUsers();
+      if (tab === 'contexts') renderAdminContexts();
+      if (tab === 'brand') renderAdminBrand();
+      if (tab === 'audit') renderAdminAudit();
+      if (tab === 'backup') renderAdminBackup();
+    }
+
+    function renderAdminUsers() {
+      const allCats = getAllCategories(); const q = adminUserSearch.toLowerCase();
+      const list = users.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+      document.getElementById('aPanelUsers').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-slate-950/50 border border-emerald-400/25 mb-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><div class="text-xs font-semibold text-emerald-300">🌍 สิทธิ์ผู้เยี่ยมชม (Guest — ผู้ใช้ที่ยังไม่ลงทะเบียน)</div><div class="text-[11px] text-slate-400">เปิด-ปิดหมวดหมู่หลักที่อนุญาตให้คนทั่วไปเปิดดูได้โดยไม่ต้องล็อกอิน</div></div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">เปิดอยู่ ${(publicCategories || []).length} หมวดหมู่</span>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            ${allCats.map(c => `<label class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 cursor-pointer hover:border-emerald-400/50"><input type="checkbox" ${(publicCategories || []).includes(c) ? 'checked' : ''} onchange="togglePublicCat('${esc(c)}')" class="accent-emerald-500"><span>${esc(c)}</span></label>`).join('')}
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <input type="text" value="${esc(adminUserSearch)}" oninput="adminUserSearch=this.value;renderAdminUsers();" placeholder="ค้นหาชื่อหรืออีเมลผู้ใช้..." class="input-dark px-3 py-1.5 rounded-xl text-xs w-full sm:w-64">
+          <button onclick="exportUsersCsv()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 text-xs cursor-pointer">📊 Export รายชื่อ CSV</button>
+        </div>
+        <div class="space-y-3">
+          ${list.map(u => `
+            <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><span class="text-sm font-semibold text-white">${esc(u.name)}</span><span class="text-[11px] text-slate-400 ml-1">${esc(u.email)} • PIN: <code class="text-emerald-300">${esc(u.pin)}</code></span></div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select onchange="changeUserStatus('${esc(u.id)}',this.value)" class="input-dark px-2 py-1 rounded-lg text-[11px]">
+                    <option value="active" ${u.status==='active'?'selected':''}>active</option><option value="pending" ${u.status==='pending'?'selected':''}>pending</option><option value="suspended" ${u.status==='suspended'?'selected':''}>suspended</option>
+                  </select>
+                  <button onclick="resetUserPin('${esc(u.id)}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-[11px] cursor-pointer">🔑 รีเซ็ต PIN</button>
+                  ${u.role !== 'admin' ? `<button onclick="deleteUser('${esc(u.id)}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px] cursor-pointer">🗑️</button>` : ''}
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 text-[11px]"><span class="text-slate-400">หมวดหมู่:</span>${allCats.map(c => `<label class="flex items-center gap-1 text-slate-300 cursor-pointer"><input type="checkbox" ${u.role==='admin'?'checked disabled':''} ${(u.allowedCategories||[]).includes(c)?'checked':''} onchange="toggleUserCat('${esc(u.id)}','${esc(c)}')" class="accent-emerald-500"><span>${esc(c)}</span></label>`).join('')}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+    function changeUserStatus(id, status) { const u = users.find(x => x.id === id); if (u) { u.status = status; logAudit('USER_STATUS', `เปลี่ยนสถานะ ${u.name} เป็น ${status}`); saveAll(); refreshUI(); } }
+    function resetUserPin(id) { const u = users.find(x => x.id === id); if (!u) return; u.pin = String(Math.floor(1000 + Math.random() * 9000)); logAudit('RESET_PIN', `รีเซ็ต PIN ของ ${u.name} เป็น ${u.pin}`); saveAll(); renderAdminUsers(); showToast(`รีเซ็ต PIN ของ ${u.name} เป็น ${u.pin}`); }
+    function deleteUser(id) { const u = users.find(x => x.id === id); if (!u || u.role === 'admin') return; users = users.filter(x => x.id !== id); logAudit('DELETE_USER', `ลบบัญชี ${u.name}`); saveAll(); renderAdminUsers(); refreshUI(); showToast(`ลบบัญชี ${u.name} แล้ว`); }
+    function togglePublicCat(cat) {
+      publicCategories = publicCategories || []; const i = publicCategories.indexOf(cat);
+      if (i >= 0) { publicCategories.splice(i, 1); logAudit('GUEST_ACCESS', `ปิดหมวดหมู่ "${cat}" สำหรับผู้เยี่ยมชม`); }
+      else { publicCategories.push(cat); logAudit('GUEST_ACCESS', `เปิดหมวดหมู่ "${cat}" สำหรับผู้เยี่ยมชม`); }
+      saveAll(); renderAdminUsers(); refreshUI(); showToast(`อัปเดตสิทธิ์ผู้เยี่ยมชมหมวดหมู่ "${cat}" แล้ว`);
+    }
+    function toggleUserCat(id, cat) { const u = users.find(x => x.id === id); if (!u) return; u.allowedCategories = u.allowedCategories || []; const i = u.allowedCategories.indexOf(cat); if (i >= 0) u.allowedCategories.splice(i, 1); else u.allowedCategories.push(cat); saveAll(); refreshUI(); }
+    function exportUsersCsv() {
+      const rows = [['ชื่อ', 'อีเมล', 'ประเภท', 'สถานะ', 'ชั้น/ห้อง', 'เลขที่']];
+      users.forEach(u => rows.push([u.name, u.email, u.memberType || u.role, u.status, u.grade || '', u.number || '']));
+      const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('
+');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'edutech_users.csv'; a.click();
+    }
+
+    function renderAnnouncementBanner() {
+      const isAdmin = getCurrentUser()?.role === 'admin';
+      const topCard = document.getElementById('topAnnouncementCard');
+      const topText = document.getElementById('topAnnText');
+      const topMedia = document.getElementById('topAnnMedia');
+      const topFile = document.getElementById('topAnnFile');
+      const topEdit = document.getElementById('editTopAnnShortcutBtn');
+      const t = { ...DEFAULT_ANNOUNCEMENT, ...(announcement || {}) };
+      const topVisible = !!t.enabled && !!(t.text || t.imageUrl || t.fileUrl);
+      if (topCard) topCard.classList.toggle('hidden', !topVisible);
+      if (topEdit) topEdit.classList.toggle('hidden', !isAdmin);
+      if (topVisible) {
+        if (topText) { topText.textContent = t.text || ''; topText.classList.toggle('hidden', !t.text); }
+        if (topMedia) {
+          const url = String(t.imageUrl || ''); const safe = /^(https?:\/\/|data:image\/)/i.test(url);
+          topMedia.classList.toggle('hidden', !safe);
+          topMedia.innerHTML = safe ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(url)}" alt="ภาพประชาสัมพันธ์จุดที่ 1" class="w-full max-h-72 object-cover"></a>` : '';
+        }
+        if (topFile) {
+          const url = String(t.fileUrl || ''); const safe = /^(https?:\/\/|data:application\/|data:text\/plain)/i.test(url);
+          topFile.classList.toggle('hidden', !safe);
+          const label = t.fileName || 'เปิดดู / ดาวน์โหลดเอกสารแนบ';
+          topFile.innerHTML = safe ? `<a href="${esc(url)}" target="_blank" rel="noopener" download="${esc(t.fileName || 'attachment-1')}" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-300 via-emerald-300 to-indigo-300 text-slate-950 font-semibold text-xs"><span class="truncate">📎 ${esc(label)}</span><span>↗</span></a>` : '';
+        }
+      }
+      const card = document.getElementById('sidebarAnnouncementCard');
+      const text = document.getElementById('sidebarAnnText');
+      const media = document.getElementById('sidebarAnnMedia');
+      const file = document.getElementById('sidebarAnnFile');
+      const edit = document.getElementById('editAnnShortcutBtn');
+      const a = { ...DEFAULT_SIDEBAR_ANNOUNCEMENT, ...(sidebarAnnouncement || {}) };
+      const visible = !!a.enabled && !!(a.text || a.imageUrl || a.fileUrl);
+      if (card) card.classList.toggle('hidden', !visible);
+      if (edit) edit.classList.toggle('hidden', !isAdmin);
+      if (visible) {
+        if (text) { text.textContent = a.text || ''; text.classList.toggle('hidden', !a.text); }
+        if (media) {
+          const url = String(a.imageUrl || ''); const safe = /^(https?:\/\/|data:image\/)/i.test(url);
+          media.classList.toggle('hidden', !safe);
+          media.innerHTML = safe ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(url)}" alt="ภาพประชาสัมพันธ์จุดที่ 2" class="w-full max-h-64 object-cover"></a>` : '';
+        }
+        if (file) {
+          const url = String(a.fileUrl || ''); const safe = /^(https?:\/\/|data:application\/|data:text\/plain)/i.test(url);
+          file.classList.toggle('hidden', !safe);
+          const label = a.fileName || 'เปิดดู / ดาวน์โหลดเอกสารแนบ';
+          file.innerHTML = safe ? `<a href="${esc(url)}" target="_blank" rel="noopener" download="${esc(a.fileName || 'attachment-2')}" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-300 via-purple-300 to-fuchsia-300 text-slate-950 font-semibold text-xs"><span class="truncate">📎 ${esc(label)}</span><span>↗</span></a>` : '';
+        }
+      }
+    }
+
+    async function handleAnnFileUpload(e, nameInputId, urlInputId) {
+      const f = e.target.files?.[0]; if (!f) return;
+      if (f.size > 1 * 1024 * 1024) { showToast('ไฟล์เกิน 1 MB กรุณาใช้ลิงก์ Google Drive แทน'); e.target.value = ''; return; }
+      const name = document.getElementById(nameInputId); const url = document.getElementById(urlInputId);
+      if (name && !name.value.trim()) name.value = f.name;
+      if (f.type.startsWith('image/')) {
+        try { const data = await compressImageFile(f, 960, 0.72); if (url) url.value = data; showToast('แนบรูปภาพและย่อขนาดแล้ว กดบันทึกเพื่อเผยแพร่'); }
+        catch (err) { showToast('ไม่สามารถประมวลผลรูปภาพนี้ได้'); }
+      } else {
+        const reader = new FileReader(); reader.onload = ev => { if (url) url.value = ev.target.result; showToast('แนบไฟล์แล้ว กดบันทึกเพื่อเผยแพร่'); }; reader.readAsDataURL(f);
+      }
+    }
+    function clearTopAnnMedia() { ['tAnnImageUrl','tAnnFileName','tAnnFileUrl'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); showToast('ล้างรูปและไฟล์แนบจุดที่ 1 แล้ว กดบันทึกเพื่อยืนยัน'); }
+    function saveTopAnnouncementSettings(e) {
+      e.preventDefault();
+      announcement = {
+        enabled: document.getElementById('tAnnEnabled').checked, text: document.getElementById('tAnnText').value.trim(),
+        imageUrl: document.getElementById('tAnnImageUrl').value.trim(), fileName: document.getElementById('tAnnFileName').value.trim(), fileUrl: document.getElementById('tAnnFileUrl').value.trim()
+      };
+      logAudit('TOP_ANNOUNCEMENT', announcement.enabled ? 'อัปเดตประชาสัมพันธ์จุดที่ 1' : 'ปิดประชาสัมพันธ์จุดที่ 1');
+      saveAll(); renderAnnouncementBanner(); showToast('บันทึกประชาสัมพันธ์จุดที่ 1 เรียบร้อยแล้ว');
+    }
+    function clearSidebarAnnMedia() { ['sAnnImageUrl','sAnnFileName','sAnnFileUrl'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); showToast('ล้างรูปและไฟล์แนบจุดที่ 2 แล้ว กดบันทึกเพื่อยืนยัน'); }
+    function saveSidebarAnnouncementSettings(e) {
+      e.preventDefault();
+      sidebarAnnouncement = {
+        enabled: document.getElementById('sAnnEnabled').checked, text: document.getElementById('sAnnText').value.trim(),
+        imageUrl: document.getElementById('sAnnImageUrl').value.trim(), fileName: document.getElementById('sAnnFileName').value.trim(), fileUrl: document.getElementById('sAnnFileUrl').value.trim()
+      };
+      logAudit('SIDEBAR_ANNOUNCEMENT', sidebarAnnouncement.enabled ? 'อัปเดตประชาสัมพันธ์จุดที่ 2' : 'ปิดประชาสัมพันธ์จุดที่ 2');
+      saveAll(); renderAnnouncementBanner(); showToast('บันทึกประชาสัมพันธ์จุดที่ 2 เรียบร้อยแล้ว');
+    }
+
+    function renderAdminContexts() {
+      announcement = { ...DEFAULT_ANNOUNCEMENT, ...(announcement || {}) };
+      sidebarAnnouncement = { ...DEFAULT_SIDEBAR_ANNOUNCEMENT, ...(sidebarAnnouncement || {}) };
+      document.getElementById('aPanelContexts').innerHTML = `
+        <form onsubmit="saveTopAnnouncementSettings(event)" class="p-4 rounded-2xl bg-gradient-to-br from-cyan-600/20 via-emerald-600/15 to-indigo-600/20 border border-cyan-400/40 space-y-3 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><div class="text-sm font-semibold text-cyan-200">📢 ประชาสัมพันธ์จุดที่ 1 (ส่วนบนเต็มความกว้าง)</div><div class="text-[11px] text-slate-300">แสดงใต้ส่วนหัว Header รองรับข้อความ รูปภาพ และเอกสารแนบ</div></div>
+            <label class="flex items-center gap-2 text-xs text-white cursor-pointer"><input id="tAnnEnabled" type="checkbox" ${announcement.enabled ? 'checked' : ''} class="accent-cyan-400"> เปิดแสดงการ์ด</label>
+          </div>
+          <textarea id="tAnnText" rows="2" placeholder="ข้อความประชาสัมพันธ์จุดที่ 1..." class="input-dark w-full px-3 py-2 rounded-xl text-xs">${esc(announcement.text)}</textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="block text-[11px] text-cyan-200 mb-1">🖼️ URL รูปภาพ หรืออัปโหลด</label><div class="flex gap-1.5"><input id="tAnnImageUrl" type="text" value="${esc(announcement.imageUrl)}" placeholder="https://..." class="input-dark flex-1 px-2.5 py-1.5 rounded-lg text-xs"><label class="px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-200 text-xs cursor-pointer">📁<input type="file" accept="image/*" class="hidden" onchange="uploadSlotIcon(event,'tAnnImageUrl')"></label></div></div>
+            <div><label class="block text-[11px] text-cyan-200 mb-1">📎 ไฟล์แนบ PDF / Office / TXT</label><div class="flex gap-1.5"><input id="tAnnFileName" type="text" value="${esc(announcement.fileName)}" placeholder="ชื่อไฟล์" class="input-dark w-1/3 px-2 py-1.5 rounded-lg text-xs"><input id="tAnnFileUrl" type="text" value="${esc(announcement.fileUrl)}" placeholder="URL หรืออัปโหลด" class="input-dark flex-1 px-2 py-1.5 rounded-lg text-xs"><label class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 text-xs cursor-pointer">📁<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,image/*" class="hidden" onchange="handleAnnFileUpload(event,'tAnnFileName','tAnnFileUrl')"></label></div></div>
+          </div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="clearTopAnnMedia()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs cursor-pointer">ล้างรูป/ไฟล์</button><button type="submit" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-300 via-emerald-300 to-indigo-300 text-slate-950 font-semibold text-xs cursor-pointer">บันทึกจุดที่ 1</button></div>
+        </form>
+        <form onsubmit="saveSidebarAnnouncementSettings(event)" class="p-4 rounded-2xl bg-gradient-to-br from-indigo-600/20 via-purple-600/15 to-fuchsia-600/20 border border-fuchsia-400/40 space-y-3 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><div class="text-sm font-semibold text-fuchsia-200">📣 ประชาสัมพันธ์จุดที่ 2 (แถบข้างซ้าย)</div><div class="text-[11px] text-slate-300">แสดงใต้ School Context รองรับข้อความ รูปภาพ และเอกสารแนบ</div></div>
+            <label class="flex items-center gap-2 text-xs text-white cursor-pointer"><input id="sAnnEnabled" type="checkbox" ${sidebarAnnouncement.enabled ? 'checked' : ''} class="accent-fuchsia-400"> เปิดแสดงการ์ด</label>
+          </div>
+          <textarea id="sAnnText" rows="2" placeholder="ข้อความประชาสัมพันธ์จุดที่ 2..." class="input-dark w-full px-3 py-2 rounded-xl text-xs">${esc(sidebarAnnouncement.text)}</textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="block text-[11px] text-fuchsia-200 mb-1">🖼️ URL รูปภาพ หรืออัปโหลด</label><div class="flex gap-1.5"><input id="sAnnImageUrl" type="text" value="${esc(sidebarAnnouncement.imageUrl)}" placeholder="https://..." class="input-dark flex-1 px-2.5 py-1.5 rounded-lg text-xs"><label class="px-3 py-1.5 rounded-lg bg-purple-500/20 text-purple-200 text-xs cursor-pointer">📁<input type="file" accept="image/*" class="hidden" onchange="uploadSlotIcon(event,'sAnnImageUrl')"></label></div></div>
+            <div><label class="block text-[11px] text-fuchsia-200 mb-1">📎 ไฟล์แนบ PDF / Office / TXT</label><div class="flex gap-1.5"><input id="sAnnFileName" type="text" value="${esc(sidebarAnnouncement.fileName)}" placeholder="ชื่อไฟล์" class="input-dark w-1/3 px-2 py-1.5 rounded-lg text-xs"><input id="sAnnFileUrl" type="text" value="${esc(sidebarAnnouncement.fileUrl)}" placeholder="URL หรืออัปโหลด" class="input-dark flex-1 px-2 py-1.5 rounded-lg text-xs"><label class="px-3 py-1.5 rounded-lg bg-fuchsia-500/20 text-fuchsia-200 text-xs cursor-pointer">📁<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,image/*" class="hidden" onchange="handleAnnFileUpload(event,'sAnnFileName','sAnnFileUrl')"></label></div></div>
+          </div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="clearSidebarAnnMedia()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs cursor-pointer">ล้างรูป/ไฟล์</button><button type="submit" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-indigo-300 via-purple-300 to-fuchsia-300 text-slate-950 font-semibold text-xs cursor-pointer">บันทึกจุดที่ 2</button></div>
+        </form>
+        <form onsubmit="saveContext(event)" class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-4">
+          <input id="ctxName" type="text" required placeholder="ชื่อโรงเรียน/บริบท" class="input-dark px-3 py-2 rounded-xl text-xs">
+          <input id="ctxSub" type="text" placeholder="ชื่ออังกฤษ / รายละเอียด" class="input-dark px-3 py-2 rounded-xl text-xs">
+          <input id="ctxLogo" type="text" placeholder="โลโก้ Emoji / URL" value="🏫" class="input-dark px-3 py-2 rounded-xl text-xs">
+          <button type="submit" class="btn-emerald px-3 py-2 rounded-xl text-slate-950 font-semibold text-xs cursor-pointer">+ เพิ่มบริบท</button>
+        </form>
+        <div class="space-y-2.5">
+          ${contexts.map(c => `<div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-3"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-xl overflow-hidden">${renderContextLogo(c.logo)}</div><div><div class="text-sm font-semibold text-white">${esc(c.name)}</div><div class="text-[11px] text-slate-400">${esc(c.sub || '')}</div></div></div><button onclick="deleteContext('${esc(c.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs cursor-pointer">ลบ</button></div>`).join('')}
+        </div>`;
+    }
+    function saveContext(e) {
+      e.preventDefault();
+      contexts.push({ id: `ctx-${Date.now()}`, name: document.getElementById('ctxName').value.trim(), sub: document.getElementById('ctxSub').value.trim(), logo: document.getElementById('ctxLogo').value.trim() || '🏫', status: 'Active' });
+      saveAll(); renderAdminContexts(); refreshUI(); showToast('เพิ่มบริบทโรงเรียนแล้ว');
+    }
+    function deleteContext(id) { contexts = contexts.filter(c => c.id !== id); saveAll(); renderAdminContexts(); refreshUI(); }
+
+    function renderAdminBrand() {
+      const box = document.getElementById('aPanelBrand'); brand.icons = { ...DEFAULT_BRAND.icons, ...(brand.icons || {}) };
+      box.innerHTML = `
+        <form onsubmit="saveBrandSettings(event)" class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><div class="text-sm font-semibold text-white">🎨 ตกแต่งส่วนหัว, โลโก้, ไอคอนทั้งหมด &amp; ภาพพื้นหลัง</div><div class="text-[11px] text-slate-400">Admin สามารถเปลี่ยน อัปโหลด หรือให้ AI สุ่มไอคอนทั้งหมดได้</div></div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="aiRandomAllPortalIcons()" class="px-3 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/35 text-purple-200 text-xs font-medium cursor-pointer">✨ AI สุ่มไอคอนทั้งหมด</button>
+              <button type="button" onclick="resetBrandSettings()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs cursor-pointer">รีเซ็ตค่าเริ่มต้น</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs text-slate-300 mb-1">ชื่อหัวเว็บ (Title)</label><input id="brTitle" type="text" value="${esc(brand.title)}" class="input-dark w-full px-3 py-2 rounded-xl text-xs"></div>
+            <div><label class="block text-xs text-slate-300 mb-1">ป้ายกำกับ (Badge)</label><input id="brBadge" type="text" value="${esc(brand.badge)}" class="input-dark w-full px-3 py-2 rounded-xl text-xs"></div>
+          </div>
+          <div><label class="block text-xs text-slate-300 mb-1">คำอธิบายใต้ชื่อ (Subtitle)</label><input id="brSubtitle" type="text" value="${esc(brand.subtitle)}" class="input-dark w-full px-3 py-2 rounded-xl text-xs"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs text-slate-300 mb-1">โลโก้ / ไอคอนส่วนหัว</label><div class="flex gap-1.5"><input id="brLogo" type="text" value="${esc(brand.logo)}" class="input-dark w-full px-3 py-2 rounded-xl text-xs"><button type="button" onclick="document.getElementById('brLogo').value = pickAiIcon();" class="px-2.5 rounded-xl bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs cursor-pointer">✨</button></div></div>
+            <div><label class="block text-xs text-slate-300 mb-1">หรืออัปโหลดรูปโลโก้ (ย่อขนาดอัตโนมัติ)</label><input type="file" accept="image/*" onchange="uploadSlotIcon(event,'brLogo')" class="text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-300 file:cursor-pointer w-full"></div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950/50 border border-slate-800 space-y-2.5">
+            <div class="text-xs font-semibold text-emerald-300">✨ จัดการไอคอนส่วนประกอบหลักบนเว็บ</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div><label class="block text-[10px] text-slate-400 mb-1">ไอคอน Keypad</label><div class="flex gap-1"><input id="brIconKeypad" type="text" value="${esc(brand.icons.keypad)}" class="input-dark w-full px-2 py-1.5 rounded-lg text-xs text-center"><button type="button" onclick="document.getElementById('brIconKeypad').value = pickAiIcon();" class="px-2 rounded-lg bg-purple-500/20 text-purple-200 text-xs cursor-pointer">✨</button><label class="px-2 py-1.5 rounded-lg bg-slate-800 text-cyan-300 text-xs cursor-pointer">📁<input type="file" accept="image/*" class="hidden" onchange="uploadSlotIcon(event,'brIconKeypad')"></label></div></div>
+              <div><label class="block text-[10px] text-slate-400 mb-1">ไอคอน School Context</label><div class="flex gap-1"><input id="brIconSchool" type="text" value="${esc(brand.icons.school)}" class="input-dark w-full px-2 py-1.5 rounded-lg text-xs text-center"><button type="button" onclick="document.getElementById('brIconSchool').value = pickAiIcon();" class="px-2 rounded-lg bg-purple-500/20 text-purple-200 text-xs cursor-pointer">✨</button><label class="px-2 py-1.5 rounded-lg bg-slate-800 text-cyan-300 text-xs cursor-pointer">📁<input type="file" accept="image/*" class="hidden" onchange="uploadSlotIcon(event,'brIconSchool')"></label></div></div>
+              <div><label class="block text-[10px] text-slate-400 mb-1">ไอคอนค้นหาด่วน (Ctrl+K)</label><div class="flex gap-1"><input id="brIconCmd" type="text" value="${esc(brand.icons.cmd)}" class="input-dark w-full px-2 py-1.5 rounded-lg text-xs text-center"><button type="button" onclick="document.getElementById('brIconCmd').value = pickAiIcon();" class="px-2 rounded-lg bg-purple-500/20 text-purple-200 text-xs cursor-pointer">✨</button><label class="px-2 py-1.5 rounded-lg bg-slate-800 text-cyan-300 text-xs cursor-pointer">📁<input type="file" accept="image/*" class="hidden" onchange="uploadSlotIcon(event,'brIconCmd')"></label></div></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs text-slate-300 mb-1">ภาพพื้นหลัง (URL รูปภาพ)</label><input id="brBgUrl" type="text" value="${esc(brand.bgImage)}" placeholder="เว้นว่างเพื่อใช้พื้นหลัง Dark Bento เดิม" class="input-dark w-full px-3 py-2 rounded-xl text-xs"></div>
+            <div><label class="block text-xs text-slate-300 mb-1">หรืออัปโหลดภาพพื้นหลัง (ย่อขนาดอัตโนมัติ)</label><input type="file" accept="image/*" onchange="uploadSlotIcon(event,'brBgUrl')" class="text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-cyan-500/20 file:text-cyan-300 file:cursor-pointer w-full"></div>
+          </div>
+          <div class="flex justify-end pt-2 border-t border-slate-800"><button type="submit" class="btn-emerald px-5 py-2 rounded-xl text-slate-950 font-semibold text-xs cursor-pointer">บันทึกการตกแต่ง</button></div>
+        </form>`;
+    }
+    async function uploadSlotIcon(e, inputId) {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const compressed = await compressImageFile(f, 960, 0.72);
+        const el = document.getElementById(inputId); if (el) el.value = compressed;
+        showToast('อัปโหลดและบีบอัดรูปสำเร็จ กดบันทึกเพื่อใช้งาน');
+      } catch (err) {
+        const r = new FileReader();
+        r.onload = ev => { const el = document.getElementById(inputId); if (el) el.value = ev.target.result; showToast('อัปโหลดสำเร็จ กดบันทึกเพื่อใช้งาน'); };
+        r.readAsDataURL(f);
+      }
+    }
+    function saveBrandSettings(e) {
+      e.preventDefault();
+      brand.title = document.getElementById('brTitle').value.trim() || 'AN Anwar';
+      brand.badge = document.getElementById('brBadge').value.trim() || 'ADMIN HUB';
+      brand.subtitle = document.getElementById('brSubtitle').value.trim();
+      brand.logo = document.getElementById('brLogo').value.trim() || 'AN';
+      brand.bgImage = document.getElementById('brBgUrl').value.trim();
+      brand.icons = { keypad: document.getElementById('brIconKeypad').value.trim() || '🔐', school: document.getElementById('brIconSchool').value.trim() || '🏫', cmd: document.getElementById('brIconCmd').value.trim() || '⌘', appDefault: '🌐' };
+      logAudit('UPDATE_BRAND', 'อัปเดตโลโก้ ไอคอน ส่วนหัว และภาพพื้นหลัง'); saveAll(); applyBrand(); showToast('บันทึกการตกแต่งหน้าเว็บเรียบร้อยแล้ว');
+    }
+    function resetBrandSettings() { brand = { ...DEFAULT_BRAND, icons: { ...DEFAULT_BRAND.icons } }; logAudit('RESET_BRAND', 'รีเซ็ตการตกแต่งหน้าเว็บเป็นค่าเริ่มต้น'); saveAll(); applyBrand(); renderAdminBrand(); showToast('รีเซ็ตกลับเป็นค่าเริ่มต้นแล้ว'); }
+
+    function renderAdminAudit() {
+      document.getElementById('aPanelAudit').innerHTML = `<div class="space-y-2 max-h-80 overflow-y-auto">${auditLogs.map(l => `<div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2 text-xs"><div><span class="text-emerald-300 font-semibold">${esc(l.action)}</span> <span class="text-slate-300 ml-1">${esc(l.detail)}</span></div><span class="text-[10px] text-slate-500 shrink-0">${esc(l.time)}</span></div>`).join('')}</div>`;
+    }
+    function renderAdminBackup() {
+      const fullData = getPortalState();
+      document.getElementById('aPanelBackup').innerHTML = `
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button onclick="exportJsonBackup()" class="btn-emerald px-4 py-2 rounded-xl text-slate-950 text-xs font-semibold cursor-pointer">⬇️ ดาวน์โหลด JSON Backup</button>
+          <label class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs cursor-pointer">⬆️ นำเข้า JSON Backup<input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)"></label>
+        </div>
+        <textarea readonly class="input-dark w-full h-56 p-3 rounded-xl text-[11px] font-mono">${esc(JSON.stringify(fullData, null, 2))}</textarea>`;
+    }
+    function exportJsonBackup() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(getPortalState(), null, 2)], { type: 'application/json' }));
+      a.download = `edutech_portal_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('ดาวน์โหลดไฟล์ Backup ครบทุกส่วนแล้ว');
+    }
+    function importJsonBackup(e) {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.apps) apps = data.apps;
+          if (data.users) users = data.users;
+          if (data.contexts) contexts = data.contexts;
+          if (data.brand) brand = { ...DEFAULT_BRAND, ...data.brand, icons: { ...DEFAULT_BRAND.icons, ...(data.brand.icons || {}) } };
+          if (data.favorites !== undefined) favorites = normalizeFavorites(data.favorites);
+          if (Array.isArray(data.auditLogs)) auditLogs = data.auditLogs;
+          if (Array.isArray(data.publicCategories)) publicCategories = data.publicCategories;
+          if (data.announcement) announcement = { ...DEFAULT_ANNOUNCEMENT, ...data.announcement };
+          if (data.sidebarAnnouncement) sidebarAnnouncement = { ...DEFAULT_SIDEBAR_ANNOUNCEMENT, ...data.sidebarAnnouncement };
+          logAudit('IMPORT_BACKUP', 'นำเข้าข้อมูลสำรอง JSON ครบทุกส่วน');
+          saveAll(); refreshUI(); renderAdminBackup(); showToast('นำเข้าข้อมูลสำรองครบทุกส่วนสำเร็จ');
+        } catch (err) { showToast('ไฟล์ JSON ไม่ถูกต้อง'); }
+      }; r.readAsText(f);
+    }
+
+    function openCmdPalette() { document.getElementById('cmdInput').value = ''; renderCmdResults(); openModal('cmdModal'); setTimeout(() => document.getElementById('cmdInput').focus(), 60); }
+    function renderCmdResults() {
+      const q = (document.getElementById('cmdInput').value || '').toLowerCase();
+      const items = [
+        { label: 'สลับธีม Dark / Light Mode', run: () => { toggleTheme(); closeModal('cmdModal'); } },
+        { label: 'สลับภาษา TH / EN', run: () => { toggleLang(); closeModal('cmdModal'); } },
+        ...apps.map(a => ({ label: `เปิด ${a.name}`, run: () => { window.open(a.url, '_blank'); closeModal('cmdModal'); } }))
+      ];
+      if (getCurrentUser()?.role === 'admin') {
+        items.unshift({ label: 'เปิด Admin Panel', run: () => { closeModal('cmdModal'); openAdminPanel(); } });
+        items.unshift({ label: '📢 จัดการประชาสัมพันธ์จุดที่ 1 & 2', run: () => { closeModal('cmdModal'); openAdminPanel('contexts'); } });
+        items.unshift({ label: '🎨 ตกแต่งหน้าเว็บ / AI สุ่มไอคอน', run: () => { closeModal('cmdModal'); openAdminPanel('brand'); } });
+      }
+      const filtered = items.filter(i => i.label.toLowerCase().includes(q)); window._cmdActions = filtered;
+      document.getElementById('cmdResults').innerHTML = filtered.map((i, idx) => `<button onclick="window._cmdActions[${idx}].run()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-500/15 text-xs text-slate-200 cursor-pointer">${esc(i.label)}</button>`).join('');
+    }
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdPalette(); }
+      else if (e.key === 'Escape') closeModal('cmdModal');
+    });
+    document.addEventListener('mousemove', e => {
+      const card = e.target.closest('.bento-card'); if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent = now.toLocaleTimeString('th-TH', { hour12: false });
+      document.getElementById('liveDate').textContent = now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    function refreshUI() {
+      applyBrand(); renderSchoolContexts(); populateAppContextSelect();
+      renderProfileAndGauges(); renderCategoryBar(); renderApps(); renderAnnouncementBanner();
+    }
+    window.addEventListener('load', () => {
+      if (localStorage.getItem('edutech_theme') === 'light') { document.body.classList.add('light-mode'); document.getElementById('themeBtn').textContent = '🌙 Dark'; }
+      document.getElementById('langBtn').textContent = `🌐 ${currentLang}`;
+      updateClock(); setInterval(updateClock, 1000); refreshUI(); pullFromCloud();
+    });
+  </script>
+</body>
+</html>
